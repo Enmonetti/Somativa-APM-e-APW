@@ -1,0 +1,31 @@
+# Sobe backend + frontend juntos (útil para demonstração). Uso:
+#   copy .env.example .env      (e defina DJANGO_SECRET_KEY)
+#   docker compose up --build
+# Frontend: http://localhost:8080   ·   API: http://localhost:8000/api/   ·   Admin: http://localhost:8000/admin/
+services:
+  backend:
+    build: ./backend
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?defina DJANGO_SECRET_KEY no arquivo .env}
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      CORS_ALLOWED_ORIGINS: http://localhost:8080
+      DATABASE_NAME: /data/db.sqlite3
+      MEDIA_DIR: /data/media
+    volumes:
+      - dados:/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000/api
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  dados:
