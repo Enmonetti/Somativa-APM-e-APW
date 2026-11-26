@@ -1,3 +1,5 @@
+import os
+
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
@@ -232,3 +234,66 @@ class FilmesEFavoritosTests(BaseAPITestCase):
     def test_lista_de_generos(self):
         self.client.force_authenticate(self.ana)
         self.assertEqual(self.client.get(reverse("generos")).data, ["Ação", "Ficção Científica"])
+
+
+# --------------------------------------------------------------------------- rotas do app mobile (Flutter)
+class RotasMobileTests(BaseAPITestCase):
+    def test_cadastro_mobile_com_nome_de_usuario(self):
+        dados = {"nome": "Caio", "usuario": "caio", "email": "caio@exemplo.com", "senha": SENHA, "confirmar_senha": SENHA}
+        resposta = self.client.post(reverse("usuarios-cadastro"), dados)
+        self.assertEqual(resposta.status_code, 201)
+        self.assertEqual(resposta.data["usuario"]["usuario"], "caio")
+
+    def test_cadastro_rejeita_nome_de_usuario_repetido(self):
+        User.objects.create_user(username="caio", email="outro@exemplo.com", password=SENHA)
+        dados = {"nome": "Caio", "usuario": "Caio", "email": "caio@exemplo.com", "senha": SENHA, "confirmar_senha": SENHA}
+        resposta = self.client.post(reverse("usuarios-cadastro"), dados)
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("usuario", resposta.data)
+
+    def test_token_aceita_usuario_ou_email(self):
+        User.objects.create_user(username="caio", email="caio@exemplo.com", password=SENHA)
+        for identificador in ("caio", "caio@exemplo.com"):
+            resposta = self.client.post(reverse("token"), {"username": identificador, "password": SENHA})
+            self.assertEqual(resposta.status_code, 200, identificador)
+            self.assertIn("access", resposta.data)
+
+    def test_token_com_senha_errada(self):
+        criar_usuario()
+        resposta = self.client.post(reverse("token"), {"username": "ana@exemplo.com", "password": "errada"})
+        self.assertEqual(resposta.status_code, 400)
+
+    def test_filmes_trazem_duracao_nota_e_imagem_externa(self):
+        Filme.objects.create(
+            titulo="Ponyo", ano_lancamento=2006, duracao_minutos=138, nota="3",
+            imagem_url="https://exemplo.com/ponyo.jpg",
+        )
+        login = self.client.post(reverse("token"), {"username": criar_usuario().email, "password": SENHA})
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}")
+        filme = self.client.get(reverse("filme-list")).data[0]
+        self.assertEqual(filme["duracao"], "2h 18min")
+        self.assertEqual(filme["nota"], 3)
+        self.assertEqual(filme["imagem"], "https://exemplo.com/ponyo.jpg")
+
+
+class ImportacaoTests(TestCase):
+    def test_converte_horas_em_minutos(self):
+        self.assertEqual(services.horas_para_minutos("2 horas"), 120)
+        self.assertEqual(services.horas_para_minutos("2.3 horas"), 138)
+        self.assertEqual(services.horas_para_minutos("2,8 horas"), 168)
+        self.assertIsNone(services.horas_para_minutos("sem duração"))
+
+    def test_formata_duracao(self):
+        self.assertEqual(services.formatar_duracao(120), "2h")
+        self.assertEqual(services.formatar_duracao(138), "2h 18min")
+        self.assertEqual(services.formatar_duracao(None), "")
+
+    def test_importa_json_local_sem_duplicar(self):
+        from django.core.management import call_command
+
+        call_command("importar_filmes", offline=True, stdout=open(os.devnull, "w"))
+        call_command("importar_filmes", offline=True, stdout=open(os.devnull, "w"))
+        self.assertEqual(Filme.objects.count(), 7)
+        chihiro = Filme.objects.get(titulo="A Viagem de Chihiro")
+        self.assertEqual((chihiro.ano_lancamento, chihiro.duracao_minutos, float(chihiro.nota)), (2004, 120, 5.0))
+        self.assertTrue(chihiro.imagem_url.startswith("https://"))

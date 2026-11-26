@@ -13,8 +13,21 @@ from .serializers import (
     FavoritoSerializer,
     FilmeSerializer,
     LoginSerializer,
+    TokenSerializer,
     UsuarioSerializer,
 )
+
+
+def resposta_com_tokens(usuario):
+    """Gera o par de tokens JWT (access + refresh) e devolve junto os dados do usuário."""
+    token = RefreshToken.for_user(usuario)
+    return Response(
+        {
+            "access": str(token.access_token),
+            "refresh": str(token),
+            "usuario": UsuarioSerializer(usuario).data,
+        }
+    )
 
 
 class RotaPublicaDeAutenticacao(APIView):
@@ -27,7 +40,7 @@ class RotaPublicaDeAutenticacao(APIView):
 
 
 class CadastroView(RotaPublicaDeAutenticacao):
-    """POST /api/cadastro/"""
+    """POST /api/cadastro/ (web) e POST /api/usuarios/cadastro/ (app mobile)"""
 
     def post(self, request):
         serializer = CadastroSerializer(data=request.data)
@@ -48,15 +61,16 @@ class LoginView(RotaPublicaDeAutenticacao):
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        usuario = serializer.validated_data["usuario"]
-        token = RefreshToken.for_user(usuario)
-        return Response(
-            {
-                "access": str(token.access_token),
-                "refresh": str(token),
-                "usuario": UsuarioSerializer(usuario).data,
-            }
-        )
+        return resposta_com_tokens(serializer.validated_data["usuario"])
+
+
+class TokenView(RotaPublicaDeAutenticacao):
+    """POST /api/token/ -> {"username", "password"} no formato do Simple JWT (usado pelo app Flutter)."""
+
+    def post(self, request):
+        serializer = TokenSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return resposta_com_tokens(serializer.validated_data["usuario"])
 
 
 class SaudeView(APIView):

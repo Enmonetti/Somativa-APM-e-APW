@@ -30,8 +30,12 @@ defineEmits(['alternar-favorito', 'abrir'])
     </button>
 
     <div class="corpo">
-      <span class="genero">{{ filme.genero }}</span>
+      <span v-if="filme.genero" class="genero">{{ filme.genero }}</span>
       <h3>{{ filme.titulo }}</h3>
+      <p v-if="filme.duracao || filme.nota != null" class="meta">
+        <span v-if="filme.nota != null" class="nota" :aria-label="`Nota ${filme.nota} de 5`">★ {{ filme.nota }}</span>
+        <span v-if="filme.duracao">{{ filme.duracao }}</span>
+      </p>
       <p class="sinopse">{{ filme.sinopse }}</p>
     </div>
   </article>
@@ -145,6 +149,17 @@ defineEmits(['alternar-favorito', 'abrir'])
 }
 h3 {
   font-size: 1.02rem;
+}
+.meta {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.nota {
+  color: #e0a100;
 }
 .sinopse {
   margin: 0;

@@ -82,7 +82,7 @@ onMounted(carregar)
         <div class="info">
           <h2>{{ item.filme.titulo }}</h2>
           <p class="chips">
-            <span class="chip">{{ item.filme.genero }}</span>
+            <span v-if="item.filme.genero" class="chip">{{ item.filme.genero }}</span>
             <span class="chip neutro">{{ item.filme.ano_lancamento }}</span>
           </p>
           <p class="sinopse">{{ item.filme.sinopse }}</p>

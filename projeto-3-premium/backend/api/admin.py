@@ -5,8 +5,8 @@ from .models import Favorito, Filme
 
 @admin.register(Filme)
 class FilmeAdmin(admin.ModelAdmin):
-    list_display = ("titulo", "genero", "ano_lancamento")
-    list_filter = ("genero", "ano_lancamento")
+    list_display = ("titulo", "genero", "ano_lancamento", "duracao_minutos", "nota")
+    list_filter = ("genero", "ano_lancamento", "nota")
     search_fields = ("titulo", "sinopse")
 
 

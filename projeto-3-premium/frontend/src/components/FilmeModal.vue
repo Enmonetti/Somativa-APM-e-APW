@@ -54,8 +54,10 @@ onBeforeUnmount(() => {
 
         <div class="conteudo">
           <div class="chips">
-            <span class="chip">{{ filme.genero }}</span>
+            <span v-if="filme.genero" class="chip">{{ filme.genero }}</span>
             <span class="chip neutro">{{ filme.ano_lancamento }}</span>
+            <span v-if="filme.duracao" class="chip neutro">{{ filme.duracao }}</span>
+            <span v-if="filme.nota != null" class="chip neutro">★ {{ filme.nota }} / 5</span>
           </div>
           <h2 id="modal-titulo">{{ filme.titulo }}</h2>
           <p class="sinopse" :class="{ atualizando }">{{ filme.sinopse }}</p>
@@ -128,6 +130,7 @@ onBeforeUnmount(() => {
 }
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 .chip {

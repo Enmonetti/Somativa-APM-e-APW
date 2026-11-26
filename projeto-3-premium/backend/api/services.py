@@ -3,6 +3,8 @@
 Views cuidam de HTTP, serializers cuidam de validar/formatar dados,
 e este módulo cuida de "o que o sistema faz".
 """
+import re
+
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 
@@ -44,6 +46,24 @@ def favoritos_do_usuario(usuario):
 def mapa_favoritos(usuario):
     """{id_do_filme: id_do_favorito} do usuário, em uma única consulta."""
     return dict(Favorito.objects.filter(usuario=usuario).values_list("filme_id", "id"))
+
+
+def horas_para_minutos(texto):
+    """Converte '2 horas', '2.3 horas' ou '2,8 horas' em minutos (int). Retorna None se não entender."""
+    numero = re.search(r"\d+(?:[.,]\d+)?", texto or "")
+    if numero is None:
+        return None
+    return round(float(numero.group().replace(",", ".")) * 60)
+
+
+def formatar_duracao(minutos):
+    """138 -> '2h 18min'; 120 -> '2h'; None -> ''."""
+    if not minutos:
+        return ""
+    horas, resto = divmod(minutos, 60)
+    if horas and resto:
+        return f"{horas}h {resto:02d}min"
+    return f"{horas}h" if horas else f"{resto}min"
 
 
 def adicionar_favorito(usuario, filme):

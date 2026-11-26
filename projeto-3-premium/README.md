@@ -4,15 +4,43 @@ Layout **moderno**: menu lateral (barra de abas no celular), tema claro/escuro, 
 skeletons e estados vazios. Também é o projeto que **cobre toda a rubrica de avaliação**.
 
 ```
-backend/              Django + DRF + JWT (repositório próprio)
-frontend/             Vue 3 + Vite (repositório próprio)
-docker-compose.yml    sobe os dois juntos (opcional, para demonstração)
+backend/              Django + DRF + JWT + SQLite (API usada pelo site e pelo app)
+frontend/             Vue 3 + Vite (atividade APW — site com favoritos)
+mobile/               Flutter (atividade APM — app de cadastro, login e catálogo)
+RELATORIO.md          passo a passo de configuração do backend e integração com o Flutter
+docker-compose.yml    sobe backend + frontend juntos (opcional, para demonstração)
 ```
 
 ## Subir tudo (modo desenvolvimento)
 
 1. `backend/README.md` → API em `:8000`
-2. `frontend/README.md` → app em `:5173`
+2. `frontend/README.md` → site em `:5173`
+3. `mobile/README.md` → `flutter run` (emulador Android, Chrome ou celular)
+
+## Atividade APM (Flutter) × onde está no projeto
+
+| Requisito | Onde |
+|---|---|
+| A–B) API DRF com `POST /api/usuarios/cadastro/`, `POST /api/token/`, `GET /api/filmes/` | `backend/api/urls.py`, `views.py` |
+| C) Autenticação do Django com JWT | Simple JWT em `backend/config/settings.py`; `TokenView` |
+| D) SQLite | `backend/config/settings.py` → `db.sqlite3` |
+| E) Filmes do JSON da atividade importados para o banco | `python manage.py importar_filmes` (chamado pelo `seed_filmes`) |
+| F–J) Login, cadastro via POST, acesso ao catálogo, mensagens de erro | `mobile/lib/screens/login_screen.dart`, `cadastro_screen.dart`, `services/api_service.dart` |
+| K–O) `MoviesScreen` (StatefulWidget) com `ListView`/`Card`/`Image`/`Text`: pôster, título, duração, ano e nota; recarrega da API ao abrir | `mobile/lib/screens/movies_screen.dart`, `widgets/filme_card.dart` |
+| P–R) UX responsiva, navegação, indicadores de carregamento e erros | telas do `mobile/` |
+| S) Relatório | [`RELATORIO.md`](RELATORIO.md) |
+| T–U) Git/GitHub | este repositório |
+
+## Atividade APW (Vue) × onde está no projeto
+
+| Requisito | Onde |
+|---|---|
+| A) Login (usuário ou e-mail, validação, erro) → catálogo | `frontend/src/views/LoginView.vue` |
+| B) Cadastro (nome, e-mail, senha, confirmação, mensagens) | `frontend/src/views/CadastroView.vue` |
+| C) Catálogo em cartões (título, sinopse, gênero, ano, pôster, favoritar) com ≥ 10 filmes | `FilmesView.vue`, `FilmeCard.vue` — 19 filmes |
+| D) Favoritos por usuário, sem duplicar, salvos após logout, mensagem de lista vazia | `FavoritosView.vue`; `UniqueConstraint` + `services.py` |
+| E) Menu (catálogo, favoritos, sair) e logout → login | `Navbar.vue`, `stores/auth.js` |
+| Rotas `/api/cadastro/`, `/api/login/`, `/api/filmes/`, `/api/favoritos/` | `backend/api/urls.py` |
 
 Ou com Docker: `copy .env.example .env`, edite a chave e rode `docker compose up --build`
 (app em `http://localhost:8080`).
@@ -32,7 +60,7 @@ Ou com Docker: `copy .env.example .env`, edite a chave e rode `docker compose up
 | Frontend responsivo | menu lateral ↔ barra inferior, grades adaptáveis; testado em desktop e celular |
 | Pipeline CI/CD | `.github/workflows/ci-cd.yml` em cada repositório |
 | Regras de negócio | sem favorito duplicado, favoritos por usuário, persistem após logout |
-| Repositórios separados | `backend/` e `frontend/` são repos independentes |
+| Repositórios separados | `backend/`, `frontend/` e `mobile/` são pastas independentes (podem virar repositórios próprios) |
 | Branches `main`/`dev` | veja abaixo |
 | Testes unitários (backend) | `backend/api/tests.py` |
 | Testes end-to-end (frontend) | `frontend/e2e/` (Playwright) |
@@ -48,6 +76,6 @@ git commit -m "feat: backend inicial"
 git checkout -b dev
 ```
 
-Repita em `frontend/`. Crie dois repositórios no GitHub e envie cada um:
+Repita em `frontend/` e `mobile/`. Crie os repositórios no GitHub e envie cada um:
 `git remote add origin <url>` e `git push -u origin main dev`.
 Para entregar, trabalhe sempre em `dev` e faça *merge* em `main`.
