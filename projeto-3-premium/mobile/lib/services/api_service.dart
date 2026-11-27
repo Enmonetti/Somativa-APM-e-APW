@@ -36,6 +36,7 @@ class ApiService {
   String? _tokenAcesso;
   String? _tokenRenovacao;
   String? nomeUsuario;
+  String? emailUsuario;
 
   bool get autenticado => _tokenAcesso != null;
 
@@ -60,6 +61,7 @@ class ApiService {
     _tokenRenovacao = dados['refresh'] as String;
     final usuarioJson = dados['usuario'] as Map<String, dynamic>?;
     nomeUsuario = usuarioJson?['nome'] as String?;
+    emailUsuario = usuarioJson?['email'] as String?;
   }
 
   /// POST /api/usuarios/cadastro/ — cria a conta e devolve a mensagem de sucesso.
@@ -93,31 +95,90 @@ class ApiService {
     _tokenAcesso = null;
     _tokenRenovacao = null;
     nomeUsuario = null;
+    emailUsuario = null;
   }
 
   // ------------------------------------------------------------------ filmes
 
   /// GET /api/filmes/ — sempre busca na API (sem cache), então a lista está atualizada a cada abertura.
-  Future<List<Filme>> listarFilmes() async {
-    var resposta = await _getAutenticado('/filmes/');
+  ///
+  /// [busca], [genero] e [ordem] usam os filtros do DRF (`?search=`, `?genero=`, `?ordering=`).
+  Future<List<Filme>> listarFilmes({String? busca, String? genero, String ordem = 'titulo'}) async {
+    final parametros = {
+      if (busca != null && busca.trim().isNotEmpty) 'search': busca.trim(),
+      if (genero != null && genero.isNotEmpty) 'genero': genero,
+      'ordering': ordem,
+    };
+    final resposta = await _autenticado('GET', '/filmes/', parametros: parametros);
+    _verificar(resposta, 200, 'Não foi possível carregar os filmes.');
+    return _lerLista(resposta).map((item) => Filme.fromJson(item as Map<String, dynamic>)).toList();
+  }
+
+  /// GET /api/generos/
+  Future<List<String>> listarGeneros() async {
+    final resposta = await _autenticado('GET', '/generos/');
+    _verificar(resposta, 200, 'Não foi possível carregar os gêneros.');
+    return _lerLista(resposta).cast<String>();
+  }
+
+  // ------------------------------------------------------------------ favoritos
+
+  /// GET /api/favoritos/ — somente os favoritos do usuário do token.
+  Future<List<Favorito>> listarFavoritos() async {
+    final resposta = await _autenticado('GET', '/favoritos/');
+    _verificar(resposta, 200, 'Não foi possível carregar seus favoritos.');
+    return _lerLista(resposta).map((item) => Favorito.fromJson(item as Map<String, dynamic>)).toList();
+  }
+
+  /// POST /api/favoritos/ — devolve o id do favorito criado.
+  Future<int> favoritar(int filmeId) async {
+    final resposta = await _autenticado('POST', '/favoritos/', corpo: {'filme_id': filmeId});
+    _verificar(resposta, 201, 'Não foi possível favoritar o filme.');
+    return _lerJson(resposta)['id'] as int;
+  }
+
+  /// DELETE /api/favoritos/{id}/
+  Future<void> removerFavorito(int favoritoId) async {
+    final resposta = await _autenticado('DELETE', '/favoritos/$favoritoId/');
+    _verificar(resposta, 204, 'Não foi possível remover o favorito.');
+  }
+
+  // ------------------------------------------------------------------ auxiliares
+
+  /// Requisição com o token JWT. Se o token expirou (401), renova uma vez e repete.
+  Future<http.Response> _autenticado(
+    String metodo,
+    String caminho, {
+    Map<String, String>? parametros,
+    Object? corpo,
+  }) async {
+    Future<http.Response> enviar() {
+      final requisicao = http.Request(metodo, _url(caminho).replace(queryParameters: parametros))
+        ..headers.addAll(_cabecalhos(comToken: true));
+      if (corpo != null) requisicao.body = jsonEncode(corpo);
+      return _enviar(() async => http.Response.fromStream(await _cliente.send(requisicao)));
+    }
+
+    var resposta = await enviar();
     if (resposta.statusCode == 401 && await _renovarToken()) {
-      resposta = await _getAutenticado('/filmes/');
+      resposta = await enviar();
     }
     if (resposta.statusCode == 401) {
       logout();
       throw SessaoExpiradaException();
     }
-    if (resposta.statusCode != 200) {
-      throw _erroDaResposta(resposta, padrao: 'Não foi possível carregar os filmes.');
-    }
-    final lista = jsonDecode(utf8.decode(resposta.bodyBytes)) as List<dynamic>;
-    return lista.map((item) => Filme.fromJson(item as Map<String, dynamic>)).toList();
+    return resposta;
   }
 
-  // ------------------------------------------------------------------ auxiliares
+  void _verificar(http.Response resposta, int statusEsperado, String mensagemPadrao) {
+    if (resposta.statusCode != statusEsperado) {
+      throw _erroDaResposta(resposta, padrao: mensagemPadrao);
+    }
+  }
 
-  Future<http.Response> _getAutenticado(String caminho) {
-    return _enviar(() => _cliente.get(_url(caminho), headers: _cabecalhos(comToken: true)));
+  List<dynamic> _lerLista(http.Response resposta) {
+    final dados = jsonDecode(utf8.decode(resposta.bodyBytes));
+    return dados is List ? dados : const [];
   }
 
   /// POST /api/token/refresh/ — troca o refresh token por um novo access token.
@@ -173,6 +234,9 @@ class ApiService {
   ApiException _erroDaResposta(http.Response resposta, {required String padrao}) {
     if (resposta.statusCode == 429) {
       return ApiException('Muitas tentativas. Aguarde um minuto e tente novamente.');
+    }
+    if (resposta.statusCode == 404) {
+      return ApiException('Item não encontrado. Atualize a tela.');
     }
     if (resposta.statusCode >= 500) {
       return ApiException('Erro no servidor (${resposta.statusCode}). Tente mais tarde.');

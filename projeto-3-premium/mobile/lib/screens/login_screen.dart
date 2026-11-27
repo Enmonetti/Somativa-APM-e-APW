@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
+import '../theme.dart';
 import '../widgets/tela_formulario.dart';
 import 'cadastro_screen.dart';
-import 'movies_screen.dart';
+import 'home_screen.dart';
 
 /// Tela inicial: usuário e senha → POST /api/token/.
 class LoginScreen extends StatefulWidget {
@@ -26,14 +27,12 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _carregando = false;
   bool _senhaVisivel = false;
   String? _erro;
+  String? _sucesso;
 
   @override
   void initState() {
     super.initState();
-    final aviso = widget.aviso;
-    if (aviso != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _mostrarMensagem(aviso));
-    }
+    _sucesso = widget.aviso;
   }
 
   @override
@@ -43,14 +42,11 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _mostrarMensagem(String texto, {bool sucesso = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(texto), backgroundColor: sucesso ? Colors.green.shade700 : null),
-    );
-  }
-
   Future<void> _entrar() async {
-    setState(() => _erro = null);
+    setState(() {
+      _erro = null;
+      _sucesso = null;
+    });
     if (!_formulario.currentState!.validate()) return;
 
     setState(() => _carregando = true);
@@ -58,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await widget.api.login(_usuario.text, _senha.text);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => MoviesScreen(api: widget.api)),
+        MaterialPageRoute(builder: (_) => HomeScreen(api: widget.api)),
       );
     } on ApiException catch (erro) {
       setState(() => _erro = erro.mensagem);
@@ -72,19 +68,34 @@ class _LoginScreenState extends State<LoginScreen> {
       MaterialPageRoute(builder: (_) => CadastroScreen(api: widget.api)),
     );
     if (mensagem != null && mounted) {
-      _mostrarMensagem(mensagem, sucesso: true);
+      setState(() {
+        _erro = null;
+        _sucesso = mensagem;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final cores = CoresMangeFlix.of(context);
     return Scaffold(
       body: Form(
         key: _formulario,
         child: TelaFormulario(
-          titulo: 'Entrar',
-          subtitulo: 'Acesse o catálogo de filmes com sua conta.',
+          titulo: 'Bem-vindo de volta',
+          subtitulo: 'Entre para ver o catálogo e seus favoritos.',
+          rodape: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('Ainda não tem conta?', style: TextStyle(color: cores.apagado)),
+              TextButton(
+                onPressed: _carregando ? null : _abrirCadastro,
+                child: const Text('Cadastre-se', style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
           filhos: [
+            if (_sucesso != null) MensagemErro(_sucesso!, sucesso: true),
             if (_erro != null) MensagemErro(_erro!),
             TextFormField(
               key: const Key('campo-usuario'),
@@ -120,11 +131,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 24),
             BotaoCarregando(texto: 'Entrar', carregando: _carregando, aoPressionar: _entrar),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: _carregando ? null : _abrirCadastro,
-              child: const Text('Não tem conta? Cadastre-se'),
-            ),
           ],
         ),
       ),

@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(10, 8, 24, 0.65);
+  background: rgba(5, 10, 25, 0.7);
   backdrop-filter: blur(6px);
   animation: aparecer 0.2s ease;
 }

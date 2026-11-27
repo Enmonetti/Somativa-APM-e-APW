@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
+import '../theme.dart';
 import '../widgets/tela_formulario.dart';
 
 /// Cadastro de novo usuário → POST /api/usuarios/cadastro/.
@@ -98,13 +99,24 @@ class _CadastroScreenState extends State<CadastroScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cores = CoresMangeFlix.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Criar conta')),
       body: Form(
         key: _formulario,
         child: TelaFormulario(
-          titulo: 'Cadastro',
-          subtitulo: 'Preencha seus dados para acessar o MangeFlix.',
+          titulo: 'Criar conta',
+          subtitulo: 'Leva menos de um minuto. Depois é só entrar.',
+          aoVoltar: _carregando ? null : () => Navigator.of(context).pop(),
+          rodape: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('Já tem conta?', style: TextStyle(color: cores.apagado)),
+              TextButton(
+                onPressed: _carregando ? null : () => Navigator.of(context).pop(),
+                child: const Text('Entrar', style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
           filhos: [
             if (_erro != null) MensagemErro(_erro!),
             _campo(
@@ -150,7 +162,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
               validar: (v) => v != _senha.text ? 'As senhas não conferem.' : null,
             ),
             const SizedBox(height: 8),
-            BotaoCarregando(texto: 'Cadastrar', carregando: _carregando, aoPressionar: _cadastrar),
+            BotaoCarregando(texto: 'Criar conta', carregando: _carregando, aoPressionar: _cadastrar),
           ],
         ),
       ),

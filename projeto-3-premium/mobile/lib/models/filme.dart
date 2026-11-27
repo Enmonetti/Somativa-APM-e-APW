@@ -9,6 +9,7 @@ class Filme {
     this.nota,
     this.genero = '',
     this.sinopse = '',
+    this.favoritoId,
   });
 
   final int id;
@@ -24,6 +25,11 @@ class Filme {
   final String genero;
   final String sinopse;
 
+  /// id do favorito do usuário logado para este filme (null = não favoritado).
+  final int? favoritoId;
+
+  bool get favoritado => favoritoId != null;
+
   factory Filme.fromJson(Map<String, dynamic> json) {
     return Filme(
       id: json['id'] as int,
@@ -34,6 +40,22 @@ class Filme {
       nota: (json['nota'] as num?)?.toDouble(),
       genero: (json['genero'] as String?) ?? '',
       sinopse: (json['sinopse'] as String?) ?? '',
+      favoritoId: json['favorito_id'] as int?,
+    );
+  }
+
+  /// Cópia do filme com outro estado de favorito.
+  Filme comFavorito(int? novoFavoritoId) {
+    return Filme(
+      id: id,
+      titulo: titulo,
+      anoLancamento: anoLancamento,
+      imagem: imagem,
+      duracao: duracao,
+      nota: nota,
+      genero: genero,
+      sinopse: sinopse,
+      favoritoId: novoFavoritoId,
     );
   }
 
@@ -42,5 +64,22 @@ class Filme {
     final valor = nota;
     if (valor == null) return '–';
     return valor == valor.roundToDouble() ? valor.toInt().toString() : valor.toStringAsFixed(1);
+  }
+}
+
+/// Um item de `GET /api/favoritos/`.
+class Favorito {
+  const Favorito({required this.id, required this.filme, required this.dataFavoritado});
+
+  final int id;
+  final Filme filme;
+  final DateTime dataFavoritado;
+
+  factory Favorito.fromJson(Map<String, dynamic> json) {
+    return Favorito(
+      id: json['id'] as int,
+      filme: Filme.fromJson(json['filme'] as Map<String, dynamic>),
+      dataFavoritado: DateTime.parse(json['data_favoritado'] as String).toLocal(),
+    );
   }
 }

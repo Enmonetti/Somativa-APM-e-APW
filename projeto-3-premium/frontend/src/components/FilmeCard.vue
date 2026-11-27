@@ -114,7 +114,7 @@ defineEmits(['alternar-favorito', 'abrir'])
   border: 0;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
-  color: #4b4766;
+  color: #33415c;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   cursor: pointer;
   transition: transform 0.15s, background 0.15s, color 0.15s;

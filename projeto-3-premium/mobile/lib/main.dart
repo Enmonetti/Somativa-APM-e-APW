@@ -15,13 +15,17 @@ class MangeFlixApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MangeFlix',
-      debugShowCheckedModeBanner: false,
-      theme: TemaMangeFlix.claro(),
-      darkTheme: TemaMangeFlix.escuro(),
-      themeMode: ThemeMode.system,
-      home: LoginScreen(api: api),
+    // Reconstrói o app quando o usuário troca o tema (botão "Tema").
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: modoDoTema,
+      builder: (context, modo, _) => MaterialApp(
+        title: 'MangeFlix',
+        debugShowCheckedModeBanner: false,
+        theme: TemaMangeFlix.claro(),
+        darkTheme: TemaMangeFlix.escuro(),
+        themeMode: modo,
+        home: LoginScreen(api: api),
+      ),
     );
   }
 }

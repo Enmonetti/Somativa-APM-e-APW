@@ -1,34 +1,35 @@
 /* PROJETO 3 — Premium: sidebar (desktop) / barra inferior (celular), tema claro e escuro, modal */
 :root,
 :root[data-tema='claro'] {
-  --bg: #f5f4fb;
+  /* Paleta: azul (principal) + vermelho (destaque/favoritos) + tons de azul-marinho */
+  --bg: #f3f6fc;
   --surface: #ffffff;
-  --surface-2: #f0eefb;
-  --border: #e4e1f3;
-  --text: #1c1a2e;
-  --muted: #6e6a8a;
-  --accent: #7c3aed;
-  --accent-2: #ec4899;
-  --accent-soft: #ede7fe;
-  --gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+  --surface-2: #eaf0fa;
+  --border: #d9e2f1;
+  --text: #0f1b33;
+  --muted: #5a6680;
+  --accent: #1d4ed8;
+  --accent-2: #dc2626;
+  --accent-soft: #e0e9ff;
+  --gradient: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #dc2626 100%);
   --success: #059669;
-  --danger: #dc2626;
-  --shadow: 0 1px 2px rgba(28, 26, 46, 0.06), 0 8px 24px rgba(76, 29, 149, 0.08);
-  --shadow-lg: 0 20px 60px rgba(28, 26, 46, 0.25);
+  --danger: #b91c1c;
+  --shadow: 0 1px 2px rgba(15, 27, 51, 0.06), 0 8px 24px rgba(29, 78, 216, 0.08);
+  --shadow-lg: 0 20px 60px rgba(15, 27, 51, 0.25);
   color-scheme: light;
 }
 
 :root[data-tema='escuro'] {
-  --bg: #0e0c1a;
-  --surface: #171428;
-  --surface-2: #211d38;
-  --border: #2d2848;
-  --text: #f1effc;
-  --muted: #9a95bd;
-  --accent: #a78bfa;
-  --accent-2: #f472b6;
-  --accent-soft: rgba(167, 139, 250, 0.16);
-  --gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+  --bg: #081023;
+  --surface: #0f1a33;
+  --surface-2: #172442;
+  --border: #233355;
+  --text: #edf2ff;
+  --muted: #93a3c4;
+  --accent: #60a5fa;
+  --accent-2: #f87171;
+  --accent-soft: rgba(96, 165, 250, 0.16);
+  --gradient: linear-gradient(135deg, #2563eb 0%, #3b82f6 45%, #ef4444 100%);
   --success: #34d399;
   --danger: #f87171;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -107,10 +108,10 @@ button {
 .btn-primario {
   background: var(--gradient);
   color: #fff;
-  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 8px 20px rgba(29, 78, 216, 0.3);
 }
 .btn-primario:hover:not(:disabled) {
-  box-shadow: 0 10px 26px rgba(124, 58, 237, 0.45);
+  box-shadow: 0 10px 26px rgba(29, 78, 216, 0.45);
 }
 .btn-suave {
   background: var(--accent-soft);

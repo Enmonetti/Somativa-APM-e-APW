@@ -104,7 +104,7 @@ function sair() {
   background: var(--gradient);
   color: #fff;
   font-weight: 800;
-  box-shadow: 0 8px 18px rgba(124, 58, 237, 0.35);
+  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.35);
 }
 
 .links {

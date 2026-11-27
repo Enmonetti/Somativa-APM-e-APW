@@ -55,14 +55,14 @@ defineProps({
 .b1 {
   width: 460px;
   height: 460px;
-  background: #7c3aed;
+  background: #1d4ed8;
   top: -140px;
   left: -120px;
 }
 .b2 {
   width: 400px;
   height: 400px;
-  background: #ec4899;
+  background: #dc2626;
   bottom: -140px;
   right: -100px;
   animation-delay: -5s;

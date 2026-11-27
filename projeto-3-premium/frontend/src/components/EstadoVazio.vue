@@ -10,8 +10,8 @@ defineProps({
     <svg class="ilustracao" viewBox="0 0 120 120" aria-hidden="true">
       <defs>
         <linearGradient id="grad-vazio" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#7c3aed" />
-          <stop offset="1" stop-color="#ec4899" />
+          <stop offset="0" stop-color="#1d4ed8" />
+          <stop offset="1" stop-color="#dc2626" />
         </linearGradient>
       </defs>
       <circle cx="60" cy="60" r="54" fill="url(#grad-vazio)" opacity="0.14" />
