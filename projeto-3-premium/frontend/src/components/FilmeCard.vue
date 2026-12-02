@@ -55,6 +55,7 @@ defineEmits(['alternar-favorito', 'abrir'])
 }
 .card:hover {
   transform: translateY(-4px);
+  border-color: var(--accent);
   box-shadow: var(--shadow-lg);
 }
 .card.favorito {
@@ -79,6 +80,14 @@ defineEmits(['alternar-favorito', 'abrir'])
   display: block;
   transition: transform 0.35s;
 }
+.poster::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+  pointer-events: none;
+}
 .card:hover .poster img {
   transform: scale(1.05);
 }
@@ -92,6 +101,7 @@ defineEmits(['alternar-favorito', 'abrir'])
 }
 .ano {
   position: absolute;
+  z-index: 1;
   left: 0.6rem;
   bottom: 0.6rem;
   padding: 0.15rem 0.6rem;

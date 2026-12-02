@@ -38,7 +38,7 @@ src/
                          SkeletonCard, EstadoVazio, AuthShell, SenhaInput, ToastHost, Icone
   views/                 LoginView, CadastroView, FilmesView, FavoritosView
 e2e/                     testes Playwright + API simulada
-Dockerfile · nginx.conf · .github/workflows/ci-cd.yml
+Dockerfile · nginx.conf  (CI/CD: `.github/workflows/frontend.yml`, na raiz do repositório)
 ```
 
 ## Destaques de UX e acessibilidade
@@ -53,5 +53,5 @@ Dockerfile · nginx.conf · .github/workflows/ci-cd.yml
 
 ## CI/CD (GitHub Actions)
 
-`.github/workflows/ci-cd.yml`: **build** → **testes e2e** em todo push/PR para `main` e `dev`;
+`.github/workflows/frontend.yml` (raiz do repositório): **build** → **testes e2e** em todo push/PR para `main` e `dev`;
 em push na `main`, publica a imagem Docker (nginx) no `ghcr.io`.

@@ -15,11 +15,10 @@ api/
   urls.py          rotas (SimpleRouter + paths)
   tests.py         testes unitários (serviços, modelos e API)
   admin.py         cadastro de filmes pelo Django Admin
-  posters.py       gerador dos pôsteres de exemplo
   dados/filmes_referencia.json   cópia local do JSON da atividade (reserva sem internet)
-  management/commands/seed_filmes.py      12 filmes de exemplo + chama o importar_filmes
+  management/commands/seed_filmes.py      36 filmes de `api/dados/filmes_exemplo.json` + chama o importar_filmes
   management/commands/importar_filmes.py  importa o JSON da atividade (nome, imagem, duração, ano, nota)
-Dockerfile · .github/workflows/ci-cd.yml
+Dockerfile  (CI/CD: `.github/workflows/backend.yml`, na raiz do repositório)
 ```
 
 ## Como rodar (Windows)
@@ -31,7 +30,7 @@ pip install -r requirements.txt
 
 copy .env.example .env
 python manage.py migrate
-python manage.py seed_filmes          (19 filmes: 12 de exemplo + 7 do JSON da atividade)
+python manage.py seed_filmes          (43 filmes: 36 de exemplo + 7 do JSON da atividade)
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -73,7 +72,9 @@ busca/filtro/ordenação e as funções de `services.py`.
 | `CORS_ALLOWED_ORIGIN_REGEXES` | padrões de origem (libera o Flutter Web, que usa porta aleatória) |
 | `JWT_ACCESS_MINUTES`, `JWT_REFRESH_DAYS` | validade dos tokens |
 | `THROTTLE_AUTH` | limite de tentativas em login/cadastro (ex.: `20/min`) |
-| `DATABASE_NAME`, `MEDIA_DIR` | caminhos do banco e das imagens (úteis no Docker) |
+| `DATABASE_URL` | conexão PostgreSQL (Neon, com *pooler*). Sem ela, usa SQLite |
+| `DATABASE_URL_UNPOOLED` | conexão direta ao Neon, usada só pelo `migrate` |
+| `DATABASE_NAME`, `MEDIA_DIR` | caminho do SQLite local e das imagens |
 
 O `.env` está no `.gitignore`; só o `.env.example` vai para o GitHub.
 
@@ -95,7 +96,7 @@ O `.env` está no `.gitignore`; só o `.env.example` vai para o GitHub.
 
 ## CI/CD (GitHub Actions)
 
-`.github/workflows/ci-cd.yml`:
+`.github/workflows/backend.yml` (raiz do repositório):
 
 - **CI** (em `main`, `dev` e pull requests): `manage.py check` → `makemigrations --check` → `manage.py test`.
 - **CD** (só em push na `main`, depois dos testes): constrói a imagem Docker e publica no GitHub Container Registry (`ghcr.io`).

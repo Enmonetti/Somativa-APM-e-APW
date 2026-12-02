@@ -297,3 +297,23 @@ class ImportacaoTests(TestCase):
         chihiro = Filme.objects.get(titulo="A Viagem de Chihiro")
         self.assertEqual((chihiro.ano_lancamento, chihiro.duracao_minutos, float(chihiro.nota)), (2004, 120, 5.0))
         self.assertTrue(chihiro.imagem_url.startswith("https://"))
+
+    def test_seed_cadastra_com_foto_sem_duplicar_e_remove_poster_gerado(self):
+        from django.core.management import call_command
+
+        antigo = criar_filme("Matrix")
+        antigo.imagem = "posters/matrix.png"
+        antigo.save()
+        do_admin = criar_filme("Duna")
+        do_admin.imagem = "posters/foto-do-admin.png"
+        do_admin.save()
+
+        for _ in range(2):
+            call_command("seed_filmes", offline=True, stdout=open(os.devnull, "w"))
+
+        self.assertEqual(Filme.objects.count(), 43)
+        self.assertFalse(Filme.objects.filter(imagem_url="").exists())
+        antigo.refresh_from_db()
+        do_admin.refresh_from_db()
+        self.assertEqual(antigo.imagem.name, "")
+        self.assertEqual(do_admin.imagem.name, "posters/foto-do-admin.png")
