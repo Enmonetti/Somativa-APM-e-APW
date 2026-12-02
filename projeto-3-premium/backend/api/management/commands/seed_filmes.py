@@ -144,7 +144,9 @@ class Command(BaseCommand):
             )
             criados += int(novo)
 
-            if not filme.imagem or opcoes["refazer_posters"]:
+            # O disco da hospedagem pode ser apagado a cada deploy: refaz o pôster que sumiu.
+            sem_arquivo = not filme.imagem or not filme.imagem.storage.exists(filme.imagem.name)
+            if sem_arquivo or opcoes["refazer_posters"]:
                 conteudo = gerar_poster(filme.titulo, filme.ano_lancamento, filme.genero, indice)
                 filme.imagem.save(f"{slugify(filme.titulo)}.png", ContentFile(conteudo), save=True)
 
