@@ -3,8 +3,15 @@ name: Backend CI/CD
 on:
   push:
     branches: [main, dev]
+    paths: ["projeto-3-premium/backend/**", ".github/workflows/backend.yml"]
   pull_request:
     branches: [main, dev]
+    paths: ["projeto-3-premium/backend/**", ".github/workflows/backend.yml"]
+
+# Os comandos rodam dentro da pasta do backend.
+defaults:
+  run:
+    working-directory: projeto-3-premium/backend
 
 jobs:
   testes:
@@ -20,6 +27,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: projeto-3-premium/backend/requirements.txt
 
       - name: Instalar dependências
         run: pip install -r requirements.txt
@@ -55,7 +63,7 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: projeto-3-premium/backend
           push: true
           tags: |
             ${{ env.IMAGE }}:latest

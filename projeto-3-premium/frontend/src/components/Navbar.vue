@@ -72,7 +72,8 @@ function sair() {
   flex-direction: column;
   gap: 2rem;
   padding: 1.5rem 1.1rem;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(18px);
   border-right: 1px solid var(--border);
 }
 

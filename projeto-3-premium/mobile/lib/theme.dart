@@ -22,6 +22,7 @@ class CoresMangeFlix extends ThemeExtension<CoresMangeFlix> {
     required this.destaque2,
     required this.destaqueSuave,
     required this.degrade,
+    required this.fundoDegrade,
   });
 
   final Color fundo; // --bg
@@ -34,6 +35,7 @@ class CoresMangeFlix extends ThemeExtension<CoresMangeFlix> {
   final Color destaque2; // --accent-2 (vermelho)
   final Color destaqueSuave; // --accent-soft
   final Gradient degrade; // --gradient
+  final Gradient fundoDegrade; // fundo colorido das telas (body do site)
 
   static const claro = CoresMangeFlix(
     fundo: Color(0xFFF3F6FC),
@@ -50,6 +52,12 @@ class CoresMangeFlix extends ThemeExtension<CoresMangeFlix> {
       end: Alignment.bottomRight,
       colors: [Color(0xFF1D4ED8), Color(0xFF2563EB), Color(0xFFDC2626)],
       stops: [0, 0.45, 1],
+    ),
+    fundoDegrade: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFD6E2FF), Color(0xFFEFF3FD), Color(0xFFF3F1FB), Color(0xFFFDE4E4)],
+      stops: [0, 0.4, 0.7, 1],
     ),
   );
 
@@ -68,6 +76,12 @@ class CoresMangeFlix extends ThemeExtension<CoresMangeFlix> {
       end: Alignment.bottomRight,
       colors: [Color(0xFF2563EB), Color(0xFF3B82F6), Color(0xFFEF4444)],
       stops: [0, 0.45, 1],
+    ),
+    fundoDegrade: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF10275E), Color(0xFF0A1430), Color(0xFF0A1229), Color(0xFF34101F)],
+      stops: [0, 0.4, 0.7, 1],
     ),
   );
 
@@ -108,9 +122,13 @@ class TemaMangeFlix {
     return ThemeData(
       colorScheme: cores,
       useMaterial3: true,
-      scaffoldBackgroundColor: c.fundo,
+      // As telas ficam transparentes e o degradê vem de _TransicaoComFundo (um por página).
+      scaffoldBackgroundColor: Colors.transparent,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {for (final plataforma in TargetPlatform.values) plataforma: const _TransicaoComFundo()},
+      ),
       extensions: [c],
-      appBarTheme: AppBarTheme(backgroundColor: c.fundo, foregroundColor: c.texto, elevation: 0),
+      appBarTheme: AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: c.texto, elevation: 0),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.superficie,
@@ -147,5 +165,39 @@ class TemaMangeFlix {
       ),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     );
+  }
+}
+
+/// Fundo em degradê azul → vermelho, igual ao do site, atrás de cada tela.
+class FundoMangeFlix extends StatelessWidget {
+  const FundoMangeFlix({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: CoresMangeFlix.of(context).fundoDegrade),
+      child: child,
+    );
+  }
+}
+
+/// Transição padrão do Android, mas com o fundo colorido em cada página.
+/// Assim, durante a animação, uma tela não aparece "por cima" da outra.
+class _TransicaoComFundo extends PageTransitionsBuilder {
+  const _TransicaoComFundo();
+
+  static const _padrao = ZoomPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return _padrao.buildTransitions(route, context, animation, secondaryAnimation, FundoMangeFlix(child: child));
   }
 }

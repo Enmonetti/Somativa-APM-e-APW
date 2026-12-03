@@ -54,6 +54,12 @@ COMPLEMENTOS = {
     ),
 }
 
+# Fotos que no JSON estão fora do ar ou muito pequenas.
+FOTOS = {
+    "Homem de ferro 3": "https://upload.wikimedia.org/wikipedia/en/1/19/Iron_Man_3_poster.jpg",
+    "A Forja": "https://upload.wikimedia.org/wikipedia/en/e/e4/The_Forge.jpg",
+}
+
 
 def carregar_json(offline=False):
     """Retorna (lista_de_filmes, origem)."""
@@ -81,7 +87,7 @@ class Command(BaseCommand):
             _, novo = Filme.objects.update_or_create(
                 titulo=titulo,
                 defaults={
-                    "imagem_url": item.get("imagem", ""),
+                    "imagem_url": FOTOS.get(titulo) or item.get("imagem", ""),
                     "duracao_minutos": horas_para_minutos(item.get("duração")),
                     "ano_lancamento": int(item["ano de lançamento"]),
                     "nota": item.get("nota") or None,
