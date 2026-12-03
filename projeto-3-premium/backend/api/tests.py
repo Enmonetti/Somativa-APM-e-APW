@@ -265,15 +265,15 @@ class RotasMobileTests(BaseAPITestCase):
 
     def test_filmes_trazem_duracao_nota_e_imagem_externa(self):
         Filme.objects.create(
-            titulo="Ponyo", ano_lancamento=2006, duracao_minutos=138, nota="3",
-            imagem_url="https://exemplo.com/ponyo.jpg",
+            titulo="Filme Novo", ano_lancamento=2006, duracao_minutos=138, nota="3",
+            imagem_url="https://exemplo.com/filme-novo.jpg",
         )
         login = self.client.post(reverse("token"), {"username": criar_usuario().email, "password": SENHA})
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}")
         filme = self.client.get(reverse("filme-list")).data[0]
         self.assertEqual(filme["duracao"], "2h 18min")
         self.assertEqual(filme["nota"], 3)
-        self.assertEqual(filme["imagem"], "https://exemplo.com/ponyo.jpg")
+        self.assertEqual(filme["imagem"], "https://exemplo.com/filme-novo.jpg")
 
 
 class ImportacaoTests(TestCase):
@@ -317,3 +317,15 @@ class ImportacaoTests(TestCase):
         do_admin.refresh_from_db()
         self.assertEqual(antigo.imagem.name, "")
         self.assertEqual(do_admin.imagem.name, "posters/foto-do-admin.png")
+
+    def test_poster_local_tem_prioridade_sobre_o_link_externo(self):
+        from api.serializers import FilmeSerializer
+
+        com_copia = criar_filme("Matrix")
+        com_copia.imagem_url = "https://exemplo.com/matrix.jpg"
+        sem_copia = criar_filme("Filme Sem Copia")
+        sem_copia.imagem_url = "https://exemplo.com/outro.jpg"
+
+        self.assertEqual(FilmeSerializer(com_copia).data["imagem"], "/static/posters/matrix.jpg")
+        self.assertEqual(FilmeSerializer(sem_copia).data["imagem"], "https://exemplo.com/outro.jpg")
+

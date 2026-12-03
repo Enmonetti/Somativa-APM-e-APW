@@ -1,11 +1,18 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
+from django.utils.text import slugify
 from rest_framework import serializers
 
 from . import services
 from .models import Favorito, Filme
+
+# Pôsteres guardados no próprio projeto, pelo título: "Matrix" -> posters/matrix.jpg
+POSTERS_LOCAIS = {arquivo.stem for arquivo in (Path(__file__).resolve().parent / "static" / "posters").glob("*.jpg")}
 
 User = get_user_model()
 
@@ -121,11 +128,18 @@ class FilmeSerializer(serializers.ModelSerializer):
         )
 
     def get_imagem(self, filme):
-        """URL absoluta do pôster enviado pelo admin; se não houver, o link externo do JSON."""
+        """Pôster enviado pelo admin; senão, a cópia em api/static/posters; senão, o link externo.
+
+        A cópia local evita depender de outro site (a Wikimedia bloqueia muitos acessos seguidos).
+        """
         if filme.imagem:
-            request = self.context.get("request")
-            return request.build_absolute_uri(filme.imagem.url) if request else filme.imagem.url
-        return filme.imagem_url or None
+            caminho = filme.imagem.url
+        elif slugify(filme.titulo) in POSTERS_LOCAIS:
+            caminho = f"/{settings.STATIC_URL.strip('/')}/posters/{slugify(filme.titulo)}.jpg"
+        else:
+            return filme.imagem_url or None
+        request = self.context.get("request")
+        return request.build_absolute_uri(caminho) if request else caminho
 
     def get_duracao(self, filme):
         return services.formatar_duracao(filme.duracao_minutos)
