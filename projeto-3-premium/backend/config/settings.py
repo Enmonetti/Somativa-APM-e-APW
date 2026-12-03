@@ -1,7 +1,9 @@
 import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -22,7 +24,11 @@ if not SECRET_KEY:
     )
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
-ALLOWED_HOSTS = lista_do_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = lista_do_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1") + [".up.railway.app"]
+CSRF_TRUSTED_ORIGINS = ["https://*.up.railway.app"]
+if os.environ.get("RAILWAY_ENVIRONMENT_NAME"):
+    # A Railway recebe HTTPS e repassa HTTP; sem isto os links dos pôsteres sairiam como http://.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CORS_ALLOWED_ORIGINS = lista_do_env("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 # O Flutter Web sobe em uma porta aleatória (ex.: http://localhost:53124), por isso aceitamos um padrão.
 CORS_ALLOWED_ORIGIN_REGEXES = lista_do_env("CORS_ALLOWED_ORIGIN_REGEXES")
@@ -70,12 +76,27 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / os.environ.get("DATABASE_NAME", "db.sqlite3"),
+# Com DATABASE_URL usa o Postgres do Neon; sem ela (CI, Docker) usa o SQLite.
+# Os testes ficam sempre no SQLite, para nunca criar um banco de teste no Neon.
+COMANDO = sys.argv[1] if len(sys.argv) > 1 else ""
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if COMANDO == "migrate":
+    # Migrações usam a conexão direta: o pooler do Neon não mantém estado de sessão.
+    DATABASE_URL = os.environ.get("DATABASE_URL_UNPOOLED") or DATABASE_URL
+
+if DATABASE_URL and COMANDO != "test":
+    DATABASES = {
+        "default": dj_database_url.parse(DATABASE_URL, conn_max_age=60, conn_health_checks=True),
     }
-}
+    # O pooler (PgBouncer em modo transação) não suporta cursores no servidor.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / os.environ.get("DATABASE_NAME", "db.sqlite3"),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -91,6 +112,10 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / os.environ.get("MEDIA_DIR", "media")
 

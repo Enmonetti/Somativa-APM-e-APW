@@ -27,6 +27,16 @@ const primeiroNome = computed(() => (sessao.usuario?.nome || '').split(' ')[0])
 const totalFavoritos = computed(() => filmes.value.filter((filme) => filme.favorito_id).length)
 const filtrando = computed(() => Boolean(busca.value.trim() || generoAtivo.value))
 
+// Filme em destaque: um dos mais bem avaliados com foto, que muda a cada dia.
+const destaque = computed(() => {
+  const comFoto = filmes.value.filter((filme) => filme.imagem)
+  const melhorNota = Math.max(...comFoto.map((filme) => Number(filme.nota) || 0))
+  const melhores = comFoto.filter((filme) => (Number(filme.nota) || 0) === melhorNota)
+  if (!melhores.length) return null
+  const dia = Math.floor(Date.now() / 86_400_000)
+  return melhores[dia % melhores.length]
+})
+
 async function carregar() {
   const minhaRequisicao = ++numeroDaRequisicao
   carregando.value = true
@@ -101,6 +111,27 @@ onBeforeUnmount(() => clearTimeout(temporizadorBusca))
         <span class="numero destaque"><b>{{ totalFavoritos }}</b> {{ totalFavoritos === 1 ? 'favorito' : 'favoritos' }}</span>
       </div>
     </header>
+
+    <section
+      v-if="destaque && !filtrando && !erro"
+      class="hero"
+      :style="{ '--fundo': `url(${destaque.imagem})` }"
+      aria-label="Filme em destaque"
+    >
+      <img class="destaque-poster" :src="destaque.imagem" alt="" />
+      <div class="destaque-info">
+        <span class="selo">Em destaque hoje</span>
+        <h2>{{ destaque.titulo }}</h2>
+        <p class="destaque-meta">
+          <span v-if="destaque.nota != null" class="estrela">★ {{ destaque.nota }}</span>
+          <span>{{ destaque.ano_lancamento }}</span>
+          <span v-if="destaque.genero">{{ destaque.genero }}</span>
+          <span v-if="destaque.duracao">{{ destaque.duracao }}</span>
+        </p>
+        <p class="destaque-sinopse">{{ destaque.sinopse }}</p>
+        <button type="button" class="btn btn-primario" @click="filmeAberto = destaque">Mais informações</button>
+      </div>
+    </section>
 
     <div class="ferramentas">
       <label class="busca">
@@ -209,6 +240,85 @@ h1 {
   color: var(--accent);
 }
 
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  margin-bottom: 1.75rem;
+  padding: 1.75rem;
+  border-radius: calc(var(--radius) + 6px);
+  color: #fff;
+  background: #0b1020;
+  box-shadow: var(--shadow);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  z-index: -2;
+  background: var(--fundo) center / cover;
+  filter: blur(28px) saturate(1.3);
+  opacity: 0.75;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(8, 12, 28, 0.92) 0%, rgba(8, 12, 28, 0.7) 55%, rgba(8, 12, 28, 0.35) 100%);
+}
+.destaque-poster {
+  flex: none;
+  width: 150px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.destaque-info {
+  max-width: 640px;
+}
+.selo {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--gradient);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hero h2 {
+  margin: 0.6rem 0 0.35rem;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  line-height: 1.15;
+}
+.destaque-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0 0 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.estrela {
+  color: #fbbf24;
+}
+.destaque-sinopse {
+  margin: 0 0 1.1rem;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .ferramentas {
   display: flex;
   gap: 0.75rem;
@@ -292,6 +402,17 @@ h1 {
 @media (max-width: 560px) {
   h1 {
     font-size: 1.6rem;
+  }
+  .hero {
+    padding: 1.1rem;
+    gap: 1rem;
+  }
+  .destaque-poster {
+    width: 96px;
+  }
+  .destaque-sinopse {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
   .ferramentas {
     flex-direction: column;

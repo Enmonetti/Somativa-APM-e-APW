@@ -3,8 +3,15 @@ name: Frontend CI/CD
 on:
   push:
     branches: [main, dev]
+    paths: ["projeto-3-premium/frontend/**", ".github/workflows/frontend.yml"]
   pull_request:
     branches: [main, dev]
+    paths: ["projeto-3-premium/frontend/**", ".github/workflows/frontend.yml"]
+
+# Os comandos rodam dentro da pasta do frontend.
+defaults:
+  run:
+    working-directory: projeto-3-premium/frontend
 
 jobs:
   build-e-testes:
@@ -17,6 +24,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: projeto-3-premium/frontend/package-lock.json
 
       - name: Instalar dependências
         run: npm install
@@ -35,7 +43,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: relatorio-playwright
-          path: playwright-report/
+          path: projeto-3-premium/frontend/playwright-report/
           retention-days: 7
 
   publicar-imagem:
@@ -60,11 +68,11 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: projeto-3-premium/frontend
           push: true
           # Defina a variável VITE_API_URL em Settings > Secrets and variables > Actions > Variables
           build-args: |
-            VITE_API_URL=${{ vars.VITE_API_URL || 'http://localhost:8000/api' }}
+            VITE_API_URL=${{ vars.VITE_API_URL || 'https://backend-production-d3720fc1.up.railway.app/api' }}
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}

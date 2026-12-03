@@ -52,16 +52,23 @@ INSTALLED_APPS = [
 
 ## 3. Configuração do banco de dados
 
-O banco é **SQLite**, um único arquivo (`db.sqlite3`) criado na pasta `backend/`:
+Em produção o banco é **PostgreSQL no Neon**. No computador, sem `DATABASE_URL`, o projeto usa
+**SQLite** (um arquivo `db.sqlite3` na pasta `backend/`), e os testes também rodam em SQLite:
 
 ```python
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / os.environ.get("DATABASE_NAME", "db.sqlite3"),
-    }
-}
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if COMANDO == "migrate":
+    DATABASE_URL = os.environ.get("DATABASE_URL_UNPOOLED") or DATABASE_URL   # conexão direta
+if DATABASE_URL and COMANDO != "test":
+    DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=60, conn_health_checks=True)}
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True   # necessário com o pooler do Neon
+else:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3",
+                             "NAME": BASE_DIR / os.environ.get("DATABASE_NAME", "db.sqlite3")}}
 ```
+
+`DATABASE_URL` usa o *pooler* do Neon (muitas conexões curtas); `DATABASE_URL_UNPOOLED` é a conexão
+direta, usada nas migrações.
 
 Os dados sensíveis ficam no arquivo `.env`, que não vai para o GitHub. Crie-o a partir do modelo e
 troque a `DJANGO_SECRET_KEY`:
@@ -120,11 +127,13 @@ no banco:
 | `nota` (`"5"`) | `nota` (5.0) |
 
 ```bat
-python manage.py seed_filmes        (12 filmes de exemplo + importa os 7 do JSON = 19 filmes)
+python manage.py seed_filmes        (36 filmes de exemplo + importa os 7 do JSON = 43 filmes)
 python manage.py importar_filmes    (só o JSON; use --offline para usar a cópia local)
 ```
 
-O comando pode ser executado várias vezes sem duplicar filmes, porque eles são atualizados pelo título.
+Os 36 filmes de exemplo ficam em `api/dados/filmes_exemplo.json`, cada um com o link do pôster oficial
+(Wikimedia). Os comandos podem ser executados várias vezes sem duplicar filmes, porque eles são
+atualizados pelo título.
 
 ### 4.3 Serializers (`api/serializers.py`)
 
@@ -222,7 +231,7 @@ Respostas esperadas:
 - cadastro → **201** `{"mensagem": "Conta criada com sucesso!...", "usuario": {...}}`
 - token → **200** `{"access": "...", "refresh": "...", "usuario": {...}}`
 - senha errada → **400** `{"non_field_errors": ["Usuário ou senha inválidos."]}`
-- filmes → **200** com uma lista de 19 filmes, por exemplo
+- filmes → **200** com uma lista de 43 filmes, por exemplo
   `{"titulo": "Ponyo", "ano_lancamento": 2006, "duracao": "2h 18min", "nota": 3.0, "imagem": "https://...", ...}`
 
 ### Testes automatizados
@@ -231,7 +240,7 @@ Respostas esperadas:
 python manage.py test
 ```
 
-São 40 testes. Eles cobrem cadastro (senha fraca, e-mail ou usuário repetido), token, rotas protegidas,
+São 41 testes. Eles cobrem cadastro (senha fraca, e-mail ou usuário repetido), token, rotas protegidas,
 formato dos filmes (duração, nota, imagem), importação do JSON sem duplicar e regras de favoritos.
 
 ## 7. Integração do aplicativo Flutter com o backend
@@ -308,3 +317,29 @@ git add .
 git commit -m "feat: app Flutter e endpoints mobile"
 git push
 ```
+
+O trabalho é feito na branch `dev` e entra na `main` por *pull request*. Os workflows em
+`.github/workflows/` rodam os testes do backend (Django) e do frontend (build + Playwright) a cada
+*push* e *pull request*.
+
+## 9. Deploy (Neon + Railway)
+
+1. **Neon**: criar o projeto (região São Paulo) e copiar as duas *connection strings*: a com *pooler*
+   (`DATABASE_URL`) e a direta (`DATABASE_URL_UNPOOLED`).
+2. **Railway**: criar o projeto com dois serviços, `backend` e `frontend`, cada um com seu `Dockerfile`.
+3. Variáveis do `backend`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `DJANGO_SECRET_KEY`,
+   `DJANGO_DEBUG=False` e `CORS_ALLOWED_ORIGINS` (com o endereço do frontend).
+4. Variável do `frontend`: `VITE_API_URL=https://<backend>.up.railway.app/api`.
+5. Publicar: `railway up --service backend` (na pasta `backend/`) e `railway up --service frontend`
+   (na pasta `frontend/`). Ao iniciar, o backend roda `migrate` e `seed_filmes` e depois o `gunicorn`.
+6. Criar o administrador: `railway run --service backend python manage.py createsuperuser`.
+
+Os segredos ficam só nas variáveis do Railway e no `.env` local, nunca no Git.
+
+| O quê | Endereço |
+|---|---|
+| Site | https://frontend-production-6264e271.up.railway.app |
+| API | https://backend-production-d3720fc1.up.railway.app/api/ |
+
+O app Flutter usa a API publicada quando compilado com
+`flutter build apk --dart-define=API_URL=https://backend-production-d3720fc1.up.railway.app/api`.
