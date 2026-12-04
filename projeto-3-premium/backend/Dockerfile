@@ -15,4 +15,4 @@ RUN DJANGO_SECRET_KEY=somente-para-build python manage.py collectstatic --noinpu
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_filmes && gunicorn config.wsgi:application --bind 0.0.0.0:8000"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_filmes && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]

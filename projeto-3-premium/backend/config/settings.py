@@ -24,6 +24,10 @@ if not SECRET_KEY:
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = lista_do_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Necessário para o admin funcionar em HTTPS (ex.: https://*.up.railway.app).
+CSRF_TRUSTED_ORIGINS = lista_do_env("CSRF_TRUSTED_ORIGINS", "https://*.up.railway.app")
+# A Railway termina o HTTPS no proxy; isso faz o Django saber que a requisição era segura.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CORS_ALLOWED_ORIGINS = lista_do_env("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 # O Flutter Web sobe em uma porta aleatória (ex.: http://localhost:53124), por isso aceitamos um padrão.
 CORS_ALLOWED_ORIGIN_REGEXES = lista_do_env("CORS_ALLOWED_ORIGIN_REGEXES")
