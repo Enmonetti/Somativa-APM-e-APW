@@ -18,8 +18,7 @@ export const sessao = reactive({
 
 export const logado = computed(() => Boolean(sessao.token))
 
-export async function login(identificador, senha) {
-  const { data } = await api.post('/login/', { identificador, senha })
+function iniciarSessao(data) {
   sessao.token = data.access
   sessao.usuario = data.usuario
   localStorage.setItem(TOKEN_KEY, data.access)
@@ -27,8 +26,17 @@ export async function login(identificador, senha) {
   localStorage.setItem(USUARIO_KEY, JSON.stringify(data.usuario))
 }
 
+export async function login(identificador, senha) {
+  const { data } = await api.post('/login/', { identificador, senha })
+  iniciarSessao(data)
+}
+
+// Cadastra e já entra na conta (a API devolve os tokens junto).
+// Se por algum motivo os tokens não vierem, faz o login com os mesmos dados.
 export async function cadastrar(dados) {
   const { data } = await api.post('/cadastro/', dados)
+  if (data.access) iniciarSessao(data)
+  else await login(dados.email, dados.senha)
   return data
 }
 

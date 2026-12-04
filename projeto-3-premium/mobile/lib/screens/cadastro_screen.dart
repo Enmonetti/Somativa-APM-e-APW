@@ -6,7 +6,7 @@ import '../widgets/tela_formulario.dart';
 
 /// Cadastro de novo usuário → POST /api/usuarios/cadastro/.
 ///
-/// Em caso de sucesso, volta para o login devolvendo a mensagem da API.
+/// Em caso de sucesso a conta já fica logada; o login abre a tela inicial direto.
 class CadastroScreen extends StatefulWidget {
   const CadastroScreen({super.key, required this.api});
 

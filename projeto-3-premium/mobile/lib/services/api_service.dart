@@ -55,6 +55,10 @@ class ApiService {
     if (resposta.statusCode != 200) {
       throw _erroDaResposta(resposta, padrao: 'Usuário ou senha inválidos.');
     }
+    _guardarSessao(dados);
+  }
+
+  void _guardarSessao(Map<String, dynamic> dados) {
     _tokenAcesso = dados['access'] as String;
     _tokenRenovacao = dados['refresh'] as String;
     final usuarioJson = dados['usuario'] as Map<String, dynamic>?;
@@ -62,7 +66,7 @@ class ApiService {
     emailUsuario = usuarioJson?['email'] as String?;
   }
 
-  /// POST /api/usuarios/cadastro/: cria a conta e devolve a mensagem de sucesso.
+  /// POST /api/usuarios/cadastro/: cria a conta, já entra nela e devolve a mensagem de sucesso.
   Future<String> cadastrar({
     required String nome,
     required String usuario,
@@ -86,7 +90,13 @@ class ApiService {
     if (resposta.statusCode != 201) {
       throw _erroDaResposta(resposta, padrao: 'Não foi possível criar a conta.');
     }
-    return (_lerJson(resposta)['mensagem'] as String?) ?? 'Conta criada com sucesso!';
+    final dados = _lerJson(resposta);
+    if (dados['access'] is String && dados['refresh'] is String) {
+      _guardarSessao(dados);
+    } else {
+      await login(usuario.trim().isNotEmpty ? usuario : email, senha);
+    }
+    return (dados['mensagem'] as String?) ?? 'Conta criada com sucesso!';
   }
 
   void logout() {

@@ -29,7 +29,12 @@ export async function mockarApi(page, { senhaCorreta = 'SenhaForte#2026' } = {})
 
     if (caminho === '/cadastro/' && metodo === 'POST') {
       estado.cadastros.push(requisicao.postDataJSON())
-      return json(rota, 201, { mensagem: 'Conta criada com sucesso!', usuario: USUARIO })
+      return json(rota, 201, {
+        mensagem: 'Conta criada com sucesso!',
+        access: 'token-de-teste',
+        refresh: 'refresh-de-teste',
+        usuario: USUARIO,
+      })
     }
 
     if (caminho === '/login/' && metodo === 'POST') {

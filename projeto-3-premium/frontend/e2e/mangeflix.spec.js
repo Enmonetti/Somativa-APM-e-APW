@@ -31,7 +31,7 @@ test.describe('Autenticação', () => {
     await expect(page).toHaveURL(/\/login/)
   })
 
-  test('cadastro valida campos e leva ao login com mensagem de sucesso', async ({ page }) => {
+  test('cadastro valida campos e já entra na conta', async ({ page }) => {
     await page.goto('/cadastro')
 
     await page.getByRole('button', { name: 'Cadastrar' }).click()
@@ -46,9 +46,9 @@ test.describe('Autenticação', () => {
 
     await page.getByLabel('Confirmar senha').fill(SENHA_CORRETA)
     await page.getByRole('button', { name: 'Cadastrar' }).click()
-    await expect(page.getByText('Conta criada com sucesso! Redirecionando')).toBeVisible()
-    await expect(page).toHaveURL(/\/login\?cadastro=ok/)
-    await expect(page.getByRole('status')).toContainText('Conta criada com sucesso!')
+    await expect(page.getByText('Conta criada com sucesso! Entrando')).toBeVisible()
+    await expect(page).toHaveURL(/\/filmes/)
+    await expect(page.getByRole('heading', { name: /Olá, Ana/ })).toBeVisible()
   })
 
   test('login leva ao catálogo e o logout volta ao login', async ({ page }) => {

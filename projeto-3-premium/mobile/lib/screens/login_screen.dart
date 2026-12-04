@@ -67,7 +67,15 @@ class _LoginScreenState extends State<LoginScreen> {
     final mensagem = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => CadastroScreen(api: widget.api)),
     );
-    if (mensagem != null && mounted) {
+    if (!mounted) return;
+    // O cadastro já entra na conta: vai direto para a tela inicial.
+    if (widget.api.autenticado) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => HomeScreen(api: widget.api)),
+      );
+      return;
+    }
+    if (mensagem != null) {
       setState(() {
         _erro = null;
         _sucesso = mensagem;

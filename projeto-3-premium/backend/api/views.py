@@ -18,16 +18,18 @@ from .serializers import (
 )
 
 
-def resposta_com_tokens(usuario):
-    """Gera o par de tokens JWT (access + refresh) e devolve junto os dados do usuário."""
+def dados_com_tokens(usuario):
+    """Gera o par de tokens JWT (access + refresh) junto com os dados do usuário."""
     token = RefreshToken.for_user(usuario)
-    return Response(
-        {
-            "access": str(token.access_token),
-            "refresh": str(token),
-            "usuario": UsuarioSerializer(usuario).data,
-        }
-    )
+    return {
+        "access": str(token.access_token),
+        "refresh": str(token),
+        "usuario": UsuarioSerializer(usuario).data,
+    }
+
+
+def resposta_com_tokens(usuario):
+    return Response(dados_com_tokens(usuario))
 
 
 class RotaPublicaDeAutenticacao(APIView):
@@ -40,17 +42,17 @@ class RotaPublicaDeAutenticacao(APIView):
 
 
 class CadastroView(RotaPublicaDeAutenticacao):
-    """POST /api/cadastro/ (web) e POST /api/usuarios/cadastro/ (app mobile)"""
+    """POST /api/cadastro/ (web) e POST /api/usuarios/cadastro/ (app mobile)
+
+    Já devolve os tokens JWT, então quem se cadastra entra direto, sem precisar fazer login.
+    """
 
     def post(self, request):
         serializer = CadastroSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         usuario = serializer.save()
         return Response(
-            {
-                "mensagem": "Conta criada com sucesso! Faça login para continuar.",
-                "usuario": UsuarioSerializer(usuario).data,
-            },
+            {"mensagem": "Conta criada com sucesso!", **dados_com_tokens(usuario)},
             status=status.HTTP_201_CREATED,
         )
 

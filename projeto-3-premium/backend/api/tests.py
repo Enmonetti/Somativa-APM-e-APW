@@ -83,6 +83,21 @@ class AutenticacaoTests(BaseAPITestCase):
         self.assertEqual(usuario.first_name, "Ana")
         self.assertNotEqual(usuario.password, SENHA)  # guardada com hash
 
+    def test_cadastro_ja_devolve_tokens_que_funcionam(self):
+        resposta = self.cadastrar()
+        self.assertEqual(resposta.status_code, 201)
+        self.assertIn("access", resposta.data)
+        self.assertIn("refresh", resposta.data)
+        self.assertEqual(resposta.data["usuario"]["email"], "ana@exemplo.com")
+
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {resposta.data['access']}")
+        self.assertEqual(self.client.get(reverse("filme-list")).status_code, 200)
+
+    def test_cadastro_seguido_de_login_com_a_mesma_senha(self):
+        self.cadastrar(email="Ana@Exemplo.com")
+        resposta = self.client.post(reverse("login"), {"identificador": "ana@exemplo.com", "senha": SENHA})
+        self.assertEqual(resposta.status_code, 200)
+
     def test_cadastro_rejeita_senhas_diferentes(self):
         resposta = self.cadastrar(confirmar_senha="outra")
         self.assertEqual(resposta.status_code, 400)

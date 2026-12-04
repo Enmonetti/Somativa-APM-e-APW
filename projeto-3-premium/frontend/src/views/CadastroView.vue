@@ -43,8 +43,8 @@ async function criarConta() {
   carregando.value = true
   try {
     await cadastrar({ ...form })
-    sucesso.value = 'Conta criada com sucesso! Redirecionando para o login…'
-    setTimeout(() => router.push({ name: 'login', query: { cadastro: 'ok' } }), 1200)
+    sucesso.value = 'Conta criada com sucesso! Entrando…'
+    setTimeout(() => router.push({ name: 'filmes' }), 800)
   } catch (erro) {
     Object.assign(erros, errosPorCampo(erro))
     erroGeral.value = mensagemDeErro(erro, 'Não foi possível criar a conta.')
