@@ -144,7 +144,10 @@ class Command(BaseCommand):
             )
             criados += int(novo)
 
-            if not filme.imagem or opcoes["refazer_posters"]:
+            # Na Railway o disco é apagado a cada deploy: o banco ainda aponta para o pôster,
+            # mas o arquivo sumiu. Nesse caso o pôster é gerado de novo.
+            arquivo_sumiu = bool(filme.imagem) and not filme.imagem.storage.exists(filme.imagem.name)
+            if not filme.imagem or arquivo_sumiu or opcoes["refazer_posters"]:
                 conteudo = gerar_poster(filme.titulo, filme.ano_lancamento, filme.genero, indice)
                 filme.imagem.save(f"{slugify(filme.titulo)}.png", ContentFile(conteudo), save=True)
 

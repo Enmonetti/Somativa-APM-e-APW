@@ -24,6 +24,10 @@ if not SECRET_KEY:
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = lista_do_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Na Railway, aceita automaticamente o domínio público do serviço (ex.: backend-production-xxxx.up.railway.app)
+# e o host usado pelo healthcheck, sem depender de configurar DJANGO_ALLOWED_HOSTS à mão.
+if os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
+    ALLOWED_HOSTS += [os.environ["RAILWAY_PUBLIC_DOMAIN"], "healthcheck.railway.app"]
 # Necessário para o admin funcionar em HTTPS (ex.: https://*.up.railway.app).
 CSRF_TRUSTED_ORIGINS = lista_do_env("CSRF_TRUSTED_ORIGINS", "https://*.up.railway.app")
 # A Railway termina o HTTPS no proxy; isso faz o Django saber que a requisição era segura.
