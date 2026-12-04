@@ -42,9 +42,7 @@ class ApiService {
 
   Uri _url(String caminho) => Uri.parse('$_baseUrl$caminho');
 
-  // ------------------------------------------------------------------ autenticação
-
-  /// POST /api/token/ — valida usuário e senha e guarda o token JWT.
+  /// POST /api/token/: valida usuário e senha e guarda o token JWT.
   Future<void> login(String usuario, String senha) async {
     final resposta = await _enviar(
       () => _cliente.post(
@@ -64,7 +62,7 @@ class ApiService {
     emailUsuario = usuarioJson?['email'] as String?;
   }
 
-  /// POST /api/usuarios/cadastro/ — cria a conta e devolve a mensagem de sucesso.
+  /// POST /api/usuarios/cadastro/: cria a conta e devolve a mensagem de sucesso.
   Future<String> cadastrar({
     required String nome,
     required String usuario,
@@ -98,9 +96,7 @@ class ApiService {
     emailUsuario = null;
   }
 
-  // ------------------------------------------------------------------ filmes
-
-  /// GET /api/filmes/ — sempre busca na API (sem cache), então a lista está atualizada a cada abertura.
+  /// GET /api/filmes/: sempre busca na API (sem cache), então a lista está atualizada a cada abertura.
   ///
   /// [busca], [genero] e [ordem] usam os filtros do DRF (`?search=`, `?genero=`, `?ordering=`).
   Future<List<Filme>> listarFilmes({String? busca, String? genero, String ordem = 'titulo'}) async {
@@ -121,16 +117,14 @@ class ApiService {
     return _lerLista(resposta).cast<String>();
   }
 
-  // ------------------------------------------------------------------ favoritos
-
-  /// GET /api/favoritos/ — somente os favoritos do usuário do token.
+  /// GET /api/favoritos/: somente os favoritos do usuário do token.
   Future<List<Favorito>> listarFavoritos() async {
     final resposta = await _autenticado('GET', '/favoritos/');
     _verificar(resposta, 200, 'Não foi possível carregar seus favoritos.');
     return _lerLista(resposta).map((item) => Favorito.fromJson(item as Map<String, dynamic>)).toList();
   }
 
-  /// POST /api/favoritos/ — devolve o id do favorito criado.
+  /// POST /api/favoritos/: devolve o id do favorito criado.
   Future<int> favoritar(int filmeId) async {
     final resposta = await _autenticado('POST', '/favoritos/', corpo: {'filme_id': filmeId});
     _verificar(resposta, 201, 'Não foi possível favoritar o filme.');
@@ -142,8 +136,6 @@ class ApiService {
     final resposta = await _autenticado('DELETE', '/favoritos/$favoritoId/');
     _verificar(resposta, 204, 'Não foi possível remover o favorito.');
   }
-
-  // ------------------------------------------------------------------ auxiliares
 
   /// Requisição com o token JWT. Se o token expirou (401), renova uma vez e repete.
   Future<http.Response> _autenticado(
@@ -181,7 +173,7 @@ class ApiService {
     return dados is List ? dados : const [];
   }
 
-  /// POST /api/token/refresh/ — troca o refresh token por um novo access token.
+  /// POST /api/token/refresh/: troca o refresh token por um novo access token.
   Future<bool> _renovarToken() async {
     final refresh = _tokenRenovacao;
     if (refresh == null) return false;

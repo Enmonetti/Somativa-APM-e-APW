@@ -1,7 +1,6 @@
-# MangeFlix — Frontend (Projeto 3 · Premium)
+# MangeFlix - Frontend
 
-Interface em **Vue 3 (Vite)** + **Vue Router** + **Axios**, com menu lateral, tema claro/escuro,
-modal de detalhes e testes **end-to-end com Playwright**.
+Site em Vue 3 (Vite), Vue Router e Axios, com testes end-to-end no Playwright.
 
 ## Como rodar
 
@@ -21,37 +20,26 @@ npm run test:e2e:instalar     (só na primeira vez: baixa o Chromium)
 npm run test:e2e
 ```
 
-Os testes rodam em **desktop e celular (Pixel 5)** e usam uma API simulada (`e2e/api-falsa.js`),
-então não precisam do backend nem alteram o banco. Cobrem: cadastro, login (sucesso e erro), proteção de rotas,
-logout, catálogo, favoritar/remover, tela de favoritos vazia, busca e filtros, modal, layout responsivo e tema.
+Os testes rodam em desktop e celular (Pixel 5) e usam uma API simulada (`e2e/api-falsa.js`),
+então não precisam do backend.
 
 ## Estrutura
 
 ```
 src/
-  main.js · App.vue · style.css (tema claro/escuro por variáveis CSS)
+  main.js, App.vue, style.css
   router/index.js        rotas e proteção por login
   stores/auth.js         sessão (access, refresh, usuário)
   services/              api.js (Axios + renovação automática de token), filmesService.js, erros.js
   composables/           useToast.js (avisos), useTema.js (claro/escuro)
-  components/            Navbar (menu lateral → barra inferior no celular), FilmeCard, FilmeModal,
+  components/            Navbar, FilmeCard, FilmeModal,
                          SkeletonCard, EstadoVazio, AuthShell, SenhaInput, ToastHost, Icone
   views/                 LoginView, CadastroView, FilmesView, FavoritosView
 e2e/                     testes Playwright + API simulada
-Dockerfile · nginx.conf · .github/workflows/ci-cd.yml
+Dockerfile, nginx.conf
 ```
 
-## Destaques de UX e acessibilidade
+## CI/CD
 
-- **Menu lateral** no desktop que vira **barra de abas inferior** no celular.
-- **Tema claro/escuro** (segue o sistema na primeira visita e é lembrado depois).
-- **Skeleton loading**, estados vazios com ilustração e **modal** de detalhes (ESC fecha, foco no botão de fechar).
-- Favorito = **coração preenchido com gradiente + borda rosa**; botões com `aria-label` e `aria-pressed`.
-- Cadastro com **medidor de força da senha** e botão mostrar/ocultar senha.
-- Busca com *debounce*, filtro por gênero e ordenação; respostas atrasadas são descartadas.
-- Respeita `prefers-reduced-motion`.
-
-## CI/CD (GitHub Actions)
-
-`.github/workflows/ci-cd.yml`: **build** → **testes e2e** em todo push/PR para `main` e `dev`;
-em push na `main`, publica a imagem Docker (nginx) no `ghcr.io`.
+O workflow `.github/workflows/ci-cd.yml` faz o build e roda os testes e2e em todo push para `main` e `dev`.
+Em push na `main` ele também publica a imagem Docker no `ghcr.io`.

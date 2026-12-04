@@ -1,13 +1,13 @@
 # MangeFlix
 
-Plataforma de filmes do Centro Universitário SENAI "Roberto Mange", feita para as atividades somativas de **APW** e **APM**:
+Plataforma de filmes feita para as atividades somativas de APW e APM (SENAI "Roberto Mange").
 
-- **Backend**: Django REST Framework + JWT + SQLite (`projeto-3-premium/backend/`)
-- **Web**: Vue 3, com cadastro, login, catálogo e favoritos (`projeto-3-premium/frontend/`)
-- **Mobile**: Flutter, com cadastro, login e catálogo de filmes (`projeto-3-premium/mobile/`)
+- Backend: Django REST Framework + JWT + SQLite (`projeto-3-premium/backend/`)
+- Web: Vue 3 (`projeto-3-premium/frontend/`)
+- Mobile: Flutter (`projeto-3-premium/mobile/`)
 
-Para começar, leia [`projeto-3-premium/README.md`](projeto-3-premium/README.md), que explica como rodar e mostra onde está cada requisito.
-O passo a passo completo do backend e da integração com o Flutter está em [`projeto-3-premium/RELATORIO.md`](projeto-3-premium/RELATORIO.md).
+Mais detalhes em [`projeto-3-premium/README.md`](projeto-3-premium/README.md) e no relatório
+[`projeto-3-premium/RELATORIO.md`](projeto-3-premium/RELATORIO.md).
 
 ## Início rápido (Windows)
 

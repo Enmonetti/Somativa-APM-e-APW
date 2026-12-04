@@ -18,7 +18,7 @@ function sair() {
 
 <template>
   <aside class="menu">
-    <RouterLink to="/filmes" class="logo" aria-label="MangeFlix — ir para o catálogo">
+    <RouterLink to="/filmes" class="logo" aria-label="Ir para o catálogo">
       <span class="logo-icone">M</span>
       <span class="logo-texto">Mange<b>Flix</b></span>
     </RouterLink>

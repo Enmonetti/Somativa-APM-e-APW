@@ -1,25 +1,24 @@
-# MangeFlix — Backend (Projeto 3 · Premium)
+# MangeFlix - Backend
 
-API REST em **Django + Django REST Framework** com **JWT**. É a versão mais completa: camada de serviços,
-limite de tentativas de login, testes unitários, Docker e pipeline CI/CD.
+API REST em Django + Django REST Framework com autenticação JWT.
 
-## Arquitetura (responsabilidades separadas)
+## Estrutura
 
 ```
 config/            settings (lê o .env), urls, wsgi
 api/
   models.py        Filme e Favorito (ORM + UniqueConstraint)
-  serializers.py   validação e formato dos dados (não acessa regra de negócio diretamente)
-  services.py      REGRAS DE NEGÓCIO e consultas ao banco (autenticar, favoritar, mapa de favoritos…)
-  views.py         HTTP: ViewSets e APIViews finas, só orquestram
-  urls.py          rotas (SimpleRouter + paths)
-  tests.py         testes unitários (serviços, modelos e API)
+  serializers.py   validação e formato dos dados
+  services.py      regras de negócio e consultas ao banco
+  views.py         endpoints
+  urls.py          rotas
+  tests.py         testes unitários
   admin.py         cadastro de filmes pelo Django Admin
-  posters.py       gerador dos pôsteres de exemplo
-  dados/filmes_referencia.json   cópia local do JSON da atividade (reserva sem internet)
-  management/commands/seed_filmes.py      12 filmes de exemplo + chama o importar_filmes
-  management/commands/importar_filmes.py  importa o JSON da atividade (nome, imagem, duração, ano, nota)
-Dockerfile · .github/workflows/ci-cd.yml
+  posters.py       gera os pôsteres dos filmes de exemplo
+  dados/filmes_referencia.json   cópia local do JSON da atividade
+  management/commands/seed_filmes.py      12 filmes de exemplo + importa o JSON
+  management/commands/importar_filmes.py  importa o JSON da atividade
+Dockerfile, .github/workflows/ci-cd.yml
 ```
 
 ## Como rodar (Windows)
@@ -36,10 +35,10 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-API: `http://127.0.0.1:8000/api/` · Admin: `http://127.0.0.1:8000/admin/` · Saúde: `/api/saude/`
+API em `http://127.0.0.1:8000/api/` e admin em `http://127.0.0.1:8000/admin/`.
 
-Para o **app Flutter no emulador Android** o servidor precisa aceitar o host `10.0.2.2` (já está no `.env.example`).
-Para um **celular físico**, rode `python manage.py runserver 0.0.0.0:8000` e adicione o IP do computador em
+Para o app Flutter no emulador Android o servidor precisa aceitar o host `10.0.2.2` (já está no `.env.example`).
+Para um celular físico, rode `python manage.py runserver 0.0.0.0:8000` e adicione o IP do computador em
 `DJANGO_ALLOWED_HOSTS`.
 
 ### Importar os filmes do JSON da atividade
@@ -58,15 +57,13 @@ Rodar de novo não duplica: os filmes são atualizados pelo título.
 python manage.py test
 ```
 
-Cobrem: rotas do app mobile (`/api/usuarios/cadastro/`, `/api/token/`), importação do JSON, cadastro (senha fraca, e-mail repetido, campos obrigatórios), login, refresh, limite de tentativas,
-rotas protegidas, favoritos (sem duplicar, isolamento entre usuários, usuário vindo do token, remoção),
-busca/filtro/ordenação e as funções de `services.py`.
+Testam cadastro, login, refresh do token, rotas protegidas, importação do JSON, favoritos e filtros.
 
 ## Variáveis de ambiente
 
 | Variável | Uso |
 |---|---|
-| `DJANGO_SECRET_KEY` | obrigatória; sem ela o projeto nem inicia |
+| `DJANGO_SECRET_KEY` | obrigatória |
 | `DJANGO_DEBUG` | `True` só em desenvolvimento |
 | `DJANGO_ALLOWED_HOSTS` | hosts permitidos |
 | `CORS_ALLOWED_ORIGINS` | origens do frontend |
@@ -83,23 +80,17 @@ O `.env` está no `.gitignore`; só o `.env.example` vai para o GitHub.
 |---|---|---|---|
 | GET | `/api/saude/` | não | verificação de saúde |
 | POST | `/api/cadastro/` | não | cria usuário (frontend Vue) |
-| POST | `/api/usuarios/cadastro/` | não | cria usuário (app Flutter) — `nome`, `usuario` (opcional), `email`, `senha`, `confirmar_senha` |
-| POST | `/api/login/` | não | `identificador` (e-mail/usuário) + `senha` → `access`, `refresh`, `usuario` (frontend Vue) |
-| POST | `/api/token/` | não | `username` (usuário ou e-mail) + `password` → token JWT (app Flutter) |
+| POST | `/api/usuarios/cadastro/` | não | cria usuário (app Flutter) |
+| POST | `/api/login/` | não | login do frontend Vue |
+| POST | `/api/token/` | não | login do app Flutter, devolve o token JWT |
 | POST | `/api/token/refresh/` | não | renova o `access` |
-| GET | `/api/filmes/` | sim | catálogo com título, sinopse, gênero, ano, duração, nota e imagem (`?search=`, `?genero=`, `?ordering=`) |
+| GET | `/api/filmes/` | sim | lista os filmes (aceita `?search=`, `?genero=`, `?ordering=`) |
 | GET | `/api/filmes/{id}/` | sim | detalhes |
 | GET | `/api/generos/` | sim | gêneros existentes |
 | GET/POST | `/api/favoritos/` | sim | lista / adiciona (`{"filme_id": 1}`) |
 | DELETE | `/api/favoritos/{id}/` | sim | remove favorito do próprio usuário |
 
-## CI/CD (GitHub Actions)
+## CI/CD
 
-`.github/workflows/ci-cd.yml`:
-
-- **CI** (em `main`, `dev` e pull requests): `manage.py check` → `makemigrations --check` → `manage.py test`.
-- **CD** (só em push na `main`, depois dos testes): constrói a imagem Docker e publica no GitHub Container Registry (`ghcr.io`).
-
-## Branches
-
-`main` = produção · `dev` = desenvolvimento. Trabalhe em `dev`, abra *pull request* para `main`.
+O workflow `.github/workflows/ci-cd.yml` roda os testes em todo push para `main` e `dev`.
+Na `main`, depois dos testes, ele gera a imagem Docker e publica no `ghcr.io`.

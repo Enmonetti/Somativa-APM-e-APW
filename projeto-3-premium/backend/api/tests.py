@@ -27,7 +27,7 @@ class BaseAPITestCase(APITestCase):
         cache.clear()  # zera os contadores do limite de tentativas entre os testes
 
 
-# --------------------------------------------------------------------------- serviços (regras de negócio)
+# serviços (regras de negócio)
 class ServicosTests(TestCase):
     def setUp(self):
         self.ana = criar_usuario()
@@ -70,7 +70,7 @@ class ModeloTests(TestCase):
         self.assertEqual(str(criar_filme()), "Matrix (1999)")
 
 
-# --------------------------------------------------------------------------- API: autenticação
+# API: autenticação
 class AutenticacaoTests(BaseAPITestCase):
     def cadastrar(self, **extra):
         dados = {"nome": "Ana", "email": "ana@exemplo.com", "senha": SENHA, "confirmar_senha": SENHA, **extra}
@@ -139,7 +139,7 @@ class AutenticacaoTests(BaseAPITestCase):
         self.assertIn(429, respostas)
 
 
-# --------------------------------------------------------------------------- API: filmes e favoritos
+# API: filmes e favoritos
 class FilmesEFavoritosTests(BaseAPITestCase):
     def setUp(self):
         super().setUp()
@@ -236,7 +236,7 @@ class FilmesEFavoritosTests(BaseAPITestCase):
         self.assertEqual(self.client.get(reverse("generos")).data, ["Ação", "Ficção Científica"])
 
 
-# --------------------------------------------------------------------------- rotas do app mobile (Flutter)
+# rotas do app mobile (Flutter)
 class RotasMobileTests(BaseAPITestCase):
     def test_cadastro_mobile_com_nome_de_usuario(self):
         dados = {"nome": "Caio", "usuario": "caio", "email": "caio@exemplo.com", "senha": SENHA, "confirmar_senha": SENHA}

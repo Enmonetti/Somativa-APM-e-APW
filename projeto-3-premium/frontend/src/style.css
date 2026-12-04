@@ -1,7 +1,5 @@
-/* PROJETO 3 — Premium: sidebar (desktop) / barra inferior (celular), tema claro e escuro, modal */
 :root,
 :root[data-tema='claro'] {
-  /* Paleta: azul (principal) + vermelho (destaque/favoritos) + tons de azul-marinho */
   --bg: #f3f6fc;
   --surface: #ffffff;
   --surface-2: #eaf0fa;

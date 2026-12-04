@@ -12,7 +12,7 @@ import '../widgets/tela_formulario.dart';
 /// Catálogo de filmes (igual ao `FilmesView.vue` do site): saudação, busca, ordenação,
 /// filtro por gênero e os filmes em cards.
 ///
-/// Consulta GET /api/filmes/ no initState — ou seja, sempre que a tela é criada, inclusive
+/// Consulta GET /api/filmes/ no initState, ou seja, sempre que a tela é criada, inclusive
 /// depois que o app é reiniciado. Nada fica em cache local.
 class MoviesScreen extends StatefulWidget {
   const MoviesScreen({super.key, required this.api, required this.aoSessaoExpirada});

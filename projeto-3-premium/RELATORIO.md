@@ -1,4 +1,4 @@
-# Relatório — MangeFlix: backend Django REST Framework + app Flutter
+# Relatório: backend Django REST Framework + app Flutter (MangeFlix)
 
 Passo a passo de configuração e execução do backend Django e da integração com o aplicativo Flutter.
 Todos os comandos são para **Windows** (Prompt de Comando), a partir da pasta `projeto-3-premium/`.
